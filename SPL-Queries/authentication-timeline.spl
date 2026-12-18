@@ -1,0 +1,5 @@
+index=windows sourcetype="XmlWinEventLog:Security"
+| rex field=_raw "<EventID>(?<EventID>\d+)</EventID>"
+| search EventID IN ("4624","4625")
+| eval Login_Status=if(EventID="4624","Successful","Failed")
+| timechart span=1h count by Login_Status
