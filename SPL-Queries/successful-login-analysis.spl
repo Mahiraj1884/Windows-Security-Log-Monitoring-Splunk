@@ -1,0 +1,7 @@
+index=windows sourcetype="XmlWinEventLog:Security"
+| rex field=_raw "<EventID>(?<EventID>\d+)</EventID>"
+| search EventID="4624"
+| rex field=_raw "Data Name='TargetUserName'>(?<TargetUserName>[^<]*)</Data>"
+| rex field=_raw "Data Name='LogonType'>(?<LogonType>\d+)</Data>"
+| stats count as Successful_Logins by TargetUserName LogonType
+| sort - Successful_Logins
