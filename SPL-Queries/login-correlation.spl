@@ -1,0 +1,9 @@
+index=windows sourcetype="XmlWinEventLog:Security"
+| rex field=_raw "<EventID>(?<EventID>\d+)</EventID>"
+| search EventID IN ("4624","4625")
+| rex field=_raw "Data Name='TargetUserName'>(?<TargetUserName>[^<]*)</Data>"
+| rex field=_raw "Data Name='IpAddress'>(?<IpAddress>[^<]*)</Data>"
+| search TargetUserName="SOC-Test"
+| eval Login_Status=if(EventID="4624","Successful","Failed")
+| table _time Login_Status EventID TargetUserName IpAddress host
+| sort _time
