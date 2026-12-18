@@ -1,1 +1,9 @@
 
+index=windows sourcetype="XmlWinEventLog:Security"
+| rex field=_raw "<EventID>(?<EventID>\d+)</EventID>"
+| search EventID="4625"
+| rex field=_raw "Data Name='TargetUserName'>(?<TargetUserName>[^<]*)</Data>"
+| rex field=_raw "Data Name='IpAddress'>(?<IpAddress>[^<]*)</Data>"
+| rex field=_raw "Data Name='LogonType'>(?<LogonType>[^<]*)</Data>"
+| table _time host TargetUserName IpAddress LogonType
+| sort - _time
