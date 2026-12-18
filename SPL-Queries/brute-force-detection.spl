@@ -1,0 +1,9 @@
+index=windows sourcetype="XmlWinEventLog:Security"
+| rex field=_raw "<EventID>(?<EventID>\d+)</EventID>"
+| search EventID="4625"
+| rex field=_raw "Data Name='TargetUserName'>(?<TargetUserName>[^<]*)</Data>"
+| rex field=_raw "Data Name='IpAddress'>(?<IpAddress>[^<]*)</Data>"
+| bin _time span=10m
+| stats count as failed_attempts by _time TargetUserName IpAddress
+| where failed_attempts >= 5
+| sort - failed_attempts
